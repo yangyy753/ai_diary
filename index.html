@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#e7e0d4" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="素页，一天一页的私人日记。" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>素页</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script>
+      try {
+        var raw = localStorage.getItem('suye.diary.v1')
+        var choice = 'system'
+        if (raw) {
+          var data = JSON.parse(raw)
+          if (data && data.profile && data.profile.theme) choice = data.profile.theme
+        }
+        var theme = 'light'
+        if (choice === 'dark') theme = 'dark'
+        else if (choice === 'light') theme = 'light'
+        else theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = theme
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
