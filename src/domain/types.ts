@@ -25,6 +25,10 @@ export type MoodId = (typeof MOOD_IDS)[number]
 
 export type ThemeChoice = 'light' | 'dark' | 'system'
 
+export type ScriptChoice = 'hans' | 'hant'
+
+export type TypeSize = 'sm' | 'md' | 'lg' | 'xl'
+
 export interface AnswerRecord {
   questionId: string
   templateId: string
@@ -64,6 +68,12 @@ export interface Profile {
   defaultTemplateId: string
   onboarded: boolean
   createdAt: string
+  script: ScriptChoice
+  typeSize: TypeSize
+  /** Hex salt for the local lock. Empty means the diary opens without a password. */
+  lockSalt: string
+  /** Hex SHA-256 of salt plus password. Never the password itself. */
+  lockHash: string
 }
 
 export interface DiaryDocument {

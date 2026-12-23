@@ -1,14 +1,18 @@
 import { StatLine } from '../components/StatLine'
 import { dayHeading } from '../domain/date'
+import { lunarDate } from '../domain/lunar'
 import { displayPrompt } from '../domain/search'
 import { computeStats, isWritingDay } from '../domain/streak'
 import { moodLabel } from '../domain/labels'
 import type { DayEntry } from '../domain/types'
 import { useDiary } from '../state/DiaryProvider'
+import { useTr } from '../ui/useTr'
 import { navigate } from '../ui/route'
 
 export function TimelinePage() {
   const diary = useDiary()
+  const tr = useTr()
+  const script = diary.doc.profile.script
   const stats = computeStats(diary.doc.entries, diary.todayKey)
   const days = Object.values(diary.doc.entries)
     .filter((entry) => isWritingDay(entry) || entry.mood)
@@ -23,14 +27,14 @@ export function TimelinePage() {
 
   return (
     <div className="page">
-      <h1 className="page-title">足迹</h1>
+      <h1 className="page-title">{tr('足迹')}</h1>
       <StatLine stats={stats} />
       {days.length === 0 ? (
         <div className="empty">
-          <p className="empty-title">足迹还是空的</p>
-          <p>写过的日子会按时间排在这里。</p>
+          <p className="empty-title">{tr('足迹还是空的')}</p>
+          <p>{tr('写过的日子会按时间排在这里。')}</p>
           <button type="button" className="primary" onClick={() => navigate('/today')}>
-            去写今天
+            {tr('去写今天')}
           </button>
         </div>
       ) : (
@@ -38,7 +42,7 @@ export function TimelinePage() {
           <section key={group.label} className="time-group">
             <h2>{group.label}</h2>
             {group.days.map((day) => {
-              const heading = dayHeading(day.dateKey)
+              const heading = dayHeading(day.dateKey, script)
               const answer = Object.values(day.answers).find((item) => item.text.trim())
               const preview = answer
                 ? answer.text.trim()
@@ -55,12 +59,14 @@ export function TimelinePage() {
                 >
                   <span className="time-date">
                     <strong>
-                      {day.dateKey === diary.todayKey ? '今天' : `${heading.monthLabel}${heading.day}日`}
+                      {day.dateKey === diary.todayKey ? tr('今天') : `${heading.monthLabel}${heading.day}日`}
                     </strong>
-                    <small>{heading.weekday}</small>
+                    <small>
+                      {heading.weekday} · {lunarDate(day.dateKey, script).text}
+                    </small>
                   </span>
                   <span className="time-copy">
-                    {day.mood ? <em>{moodLabel(day.mood)}</em> : null}
+                    {day.mood ? <em>{moodLabel(day.mood, script)}</em> : null}
                     <span className="time-prompt">{prompt}</span>
                     <span className="time-preview">{preview}</span>
                   </span>

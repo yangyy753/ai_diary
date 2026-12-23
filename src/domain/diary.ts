@@ -14,13 +14,17 @@ import {
   type MoodId,
   type Profile,
   type Question,
+  type ScriptChoice,
   type Template,
   type ThemeChoice,
+  type TypeSize,
 } from './types'
 
-const BAD_FILE = '这不是素页能读的日记文件'
+const BAD_FILE = '这不是省吾能读的日记文件'
 
 const THEMES: readonly ThemeChoice[] = ['light', 'dark', 'system']
+const SCRIPTS: readonly ScriptChoice[] = ['hans', 'hant']
+const TYPE_SIZES: readonly TypeSize[] = ['sm', 'md', 'lg', 'xl']
 
 export function createInitialDocument(now: string): DiaryDocument {
   const templates = builtinTemplates(now)
@@ -34,6 +38,10 @@ export function createInitialDocument(now: string): DiaryDocument {
       defaultTemplateId: templates[0]?.id ?? 'builtin-morning',
       onboarded: false,
       createdAt: now,
+      script: 'hans',
+      typeSize: 'md',
+      lockSalt: '',
+      lockHash: '',
     },
     templates,
     entries: {},
@@ -302,6 +310,9 @@ function readProfile(value: unknown): Profile {
     defaultTemplateId,
     onboarded: value.onboarded,
     createdAt,
+    script: SCRIPTS.includes(value.script as ScriptChoice) ? (value.script as ScriptChoice) : 'hans',
+    typeSize: TYPE_SIZES.includes(value.typeSize as TypeSize) ? (value.typeSize as TypeSize) : 'md',
+    ...readLock(value.lockSalt, value.lockHash),
   }
 }
 
@@ -385,6 +396,15 @@ function readEntries(value: unknown): Record<string, DayEntry> {
 function readText(value: unknown, max: number): string {
   if (typeof value !== 'string') return ''
   return value.trim().slice(0, max)
+}
+
+function readLock(salt: unknown, hash: unknown): { lockSalt: string; lockHash: string } {
+  const lockSalt = readText(salt, 64).toLowerCase()
+  const lockHash = readText(hash, 128).toLowerCase()
+  if (!/^[0-9a-f]{16,64}$/.test(lockSalt) || !/^[0-9a-f]{64}$/.test(lockHash)) {
+    return { lockSalt: '', lockHash: '' }
+  }
+  return { lockSalt, lockHash }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -2,6 +2,7 @@ import { dayHeading } from '../domain/date'
 import { moodLabel } from '../domain/labels'
 import { searchDiary } from '../domain/search'
 import { useDiary } from '../state/DiaryProvider'
+import { useTr } from '../ui/useTr'
 import { navigate } from '../ui/route'
 
 export function SearchPage({
@@ -14,19 +15,21 @@ export function SearchPage({
   showField: boolean
 }) {
   const diary = useDiary()
+  const tr = useTr()
+  const script = diary.doc.profile.script
   const hits = searchDiary(diary.doc, query)
   const trimmed = query.trim()
 
   return (
     <div className="page">
-      <h1 className="page-title">搜索</h1>
+      <h1 className="page-title">{tr('搜索')}</h1>
       {showField ? (
         <label className="search-field page-search">
-          <span className="sr-only">搜索问题和回答</span>
+          <span className="sr-only">{tr('搜索问题和回答')}</span>
           <input
             data-testid="search-input"
             value={query}
-            placeholder="搜索问题和回答"
+            placeholder={tr('搜索问题和回答')}
             autoFocus
             onChange={(event) => onQuery(event.target.value)}
           />
@@ -34,19 +37,23 @@ export function SearchPage({
       ) : null}
       {!trimmed ? (
         <div className="empty">
-          <p className="empty-title">找一找写过的句子</p>
-          <p>可以搜问题，也可以搜回答里的词。</p>
+          <p className="empty-title">{tr('找一找写过的句子')}</p>
+          <p>{tr('可以搜问题，也可以搜回答里的词。')}</p>
         </div>
       ) : hits.length === 0 ? (
         <div className="empty">
-          <p className="empty-title">没有找到「{trimmed}」</p>
-          <p>换一个词，或者回到今天再写一点。</p>
+          <p className="empty-title">
+            {tr('没有找到')}「{trimmed}」
+          </p>
+          <p>{tr('换一个词，或者回到今天再写一点。')}</p>
         </div>
       ) : (
         <div className="hit-list">
-          <p className="page-note">{hits.length} 条</p>
+          <p className="page-note">
+            {hits.length} {tr('条')}
+          </p>
           {hits.map((hit) => {
-            const heading = dayHeading(hit.dateKey)
+            const heading = dayHeading(hit.dateKey, script)
             return (
               <button
                 key={`${hit.dateKey}-${hit.questionId}`}
@@ -56,9 +63,9 @@ export function SearchPage({
               >
                 <span className="hit-meta">
                   {hit.dateKey === diary.todayKey
-                    ? '今天'
+                    ? tr('今天')
                     : `${heading.year}年${heading.monthLabel}${heading.day}日`}
-                  {hit.mood ? ` · ${moodLabel(hit.mood)}` : ''}
+                  {hit.mood ? ` · ${moodLabel(hit.mood, script)}` : ''}
                 </span>
                 <span className="hit-prompt">
                   <Highlight text={hit.prompt} query={trimmed} />

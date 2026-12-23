@@ -6,13 +6,30 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <meta name="theme-color" content="#e7e0d4" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="素页，一天一页的私人日记。" />
+    <meta name="description" content="省吾，一天一页的私人日记。" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <title>素页</title>
+    <title>省吾</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="./fonts/WenYue-GuTiFangSong-JRFC-2.otf" as="font" type="font/otf" crossorigin />
+    <style>
+      @font-face {
+        font-family: "WenYue GuTi FangSong";
+        src: url("./fonts/WenYue-GuTiFangSong-JRFC-2.otf") format("opentype");
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "文悦古体仿宋";
+        src: url("./fonts/WenYue-GuTiFangSong-JRFC-2.otf") format("opentype");
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+      }
+    </style>
     <script>
       try {
         var raw = localStorage.getItem('suye.diary.v1')
@@ -26,6 +43,8 @@
         else if (choice === 'light') theme = 'light'
         else theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         document.documentElement.dataset.theme = theme
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#111111' : '#ffffff')
       } catch (e) {}
     </script>
   </head>

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { MAX_ANSWER_LENGTH } from '../domain/types'
+import { useTr } from '../ui/useTr'
 import { Icon } from './Icon'
 
 export function AnswerSheet({
@@ -20,6 +21,7 @@ export function AnswerSheet({
   onClose: () => void
 }) {
   const areaRef = useRef<HTMLTextAreaElement>(null)
+  const tr = useTr()
   useEffect(() => {
     areaRef.current?.focus()
   }, [])
@@ -43,7 +45,7 @@ export function AnswerSheet({
         <header className="sheet-top">
           <p className="sheet-date">{dateLabel}</p>
           <button type="button" className="text-btn is-strong" onClick={onClose}>
-            完成
+            {tr('完成')}
           </button>
         </header>
         <div className="sheet-body">
@@ -57,16 +59,18 @@ export function AnswerSheet({
             data-testid="answer-input"
             value={value}
             maxLength={MAX_ANSWER_LENGTH}
-            placeholder={hint || '写在这里'}
+            placeholder={hint || tr('写在这里')}
             aria-label={prompt}
             autoComplete="off"
             onChange={(event) => onChange(event.target.value)}
           />
         </div>
         <footer className="sheet-foot">
-          <span>{value.length.toLocaleString('zh-CN')} 字</span>
+          <span>
+            {value.length.toLocaleString('zh-CN')} {tr('字')}
+          </span>
           <span>{templateName}</span>
-          <button type="button" className="icon-btn" aria-label="关闭" onClick={onClose}>
+          <button type="button" className="icon-btn" aria-label={tr('关闭')} onClick={onClose}>
             <Icon name="close" />
           </button>
         </footer>

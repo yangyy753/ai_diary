@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createInitialDocument, setAnswer, setMood } from './diary'
-import { computeStats, currentStreak, isWritingDay, longestStreak } from './streak'
+import { computeStats, currentStreak, isWritingDay, longestStreak, unwrittenDaysThrough } from './streak'
 
 const NOW = '2026-12-17T02:00:00.000Z'
 const TODAY = '2026-12-17'
@@ -52,5 +52,12 @@ describe('streak', () => {
     doc = write(doc, '2026-02-28', '月末')
     doc = write(doc, '2026-03-01', '月初')
     expect(currentStreak(doc.entries, '2026-03-01')).toBe(2)
+  })
+
+  it('lists this month’s unwritten days through today', () => {
+    let doc = createInitialDocument(NOW)
+    doc = write(doc, '2026-12-01', '一')
+    doc = write(doc, '2026-12-02', '二')
+    expect(unwrittenDaysThrough(doc.entries, '2026-12-03')).toEqual(['2026-12-03'])
   })
 })
