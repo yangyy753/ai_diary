@@ -644,6 +644,11 @@ img { max-width: 100%; }
 }
 .pick.is-on { box-shadow: inset 2px 0 0 var(--accent); }
 .pick.is-on .pick-name { color: var(--ink); }
+.onboard-card .pick.is-on .tone-bar {
+  width: 0;
+  min-height: 0;
+  background: transparent !important;
+}
 .tone-bar {
   width: 2px;
   align-self: stretch;
