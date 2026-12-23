@@ -1,5 +1,6 @@
 import { hourInZone } from './date'
-import { MOOD_IDS, type MoodId } from './types'
+import { tr } from './copy'
+import { MOOD_IDS, type MoodId, type ScriptChoice } from './types'
 
 export const MOODS: { id: MoodId; label: string }[] = [
   { id: 'calm', label: '平静' },
@@ -11,21 +12,19 @@ export const MOODS: { id: MoodId; label: string }[] = [
   { id: 'hopeful', label: '期待' },
 ]
 
-export function moodLabel(mood: MoodId | null): string {
+export function moodLabel(mood: MoodId | null, script: ScriptChoice = 'hans'): string {
   if (!mood) return ''
-  return MOODS.find((item) => item.id === mood)?.label ?? ''
+  const label = MOODS.find((item) => item.id === mood)?.label ?? ''
+  return tr(script, label)
 }
 
 export function isMoodId(value: string): value is MoodId {
   return (MOOD_IDS as readonly string[]).includes(value)
 }
 
-export function greeting(date: Date, name: string): string {
+export function greeting(date: Date, name: string, script: ScriptChoice = 'hans'): string {
   const hour = hourInZone(date)
   const who = name.trim() || 'Ricky'
-  if (hour < 5) return `夜深了，${who}`
-  if (hour < 11) return `早安，${who}`
-  if (hour < 14) return `午安，${who}`
-  if (hour < 18) return `下午好，${who}`
-  return `晚上好，${who}`
+  const head = hour < 5 ? '夜深了' : hour < 11 ? '早安' : hour < 14 ? '午安' : hour < 18 ? '下午好' : '晚上好'
+  return `${tr(script, head)}，${who}`
 }

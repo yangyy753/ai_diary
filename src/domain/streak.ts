@@ -14,6 +14,20 @@ export function isWritingDay(entry: DayEntry | undefined): boolean {
   return Object.values(entry.answers).some((answer) => answer.text.trim().length > 0)
 }
 
+/** Days in today's month, through today, that still have no writing. */
+export function unwrittenDaysThrough(entries: Record<string, DayEntry>, today: string): string[] {
+  const monthStart = `${today.slice(0, 7)}-01`
+  const found: string[] = []
+  let cursor = monthStart
+  while (cursor <= today) {
+    if (!isWritingDay(entries[cursor])) found.push(cursor)
+    const next = shiftDateKey(cursor, 1)
+    if (next <= cursor) break
+    cursor = next
+  }
+  return found
+}
+
 export function currentStreak(entries: Record<string, DayEntry>, today: string): number {
   const start = isWritingDay(entries[today]) ? today : shiftDateKey(today, -1)
   let cursor = start

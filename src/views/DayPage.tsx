@@ -3,6 +3,7 @@ import { AnswerSheet } from '../components/AnswerSheet'
 import { Icon } from '../components/Icon'
 import { TemplatePicker } from '../components/TemplatePicker'
 import { dayHeading, shiftDateKey } from '../domain/date'
+import { lunarDate } from '../domain/lunar'
 import { resolveTemplate, setAnswer, setDayTemplate, setMood } from '../domain/diary'
 import { greeting, MOODS } from '../domain/labels'
 import { displayPrompt } from '../domain/search'
@@ -11,10 +12,13 @@ import { templateTone } from '../domain/templates'
 import type { MoodId } from '../domain/types'
 import { useDiary } from '../state/DiaryProvider'
 import { cx } from '../ui/cx'
+import { useTr } from '../ui/useTr'
 import { navigate, replaceHash } from '../ui/route'
 
 export function DayPage({ dateKey, questionId }: { dateKey: string; questionId: string | null }) {
   const diary = useDiary()
+  const tr = useTr()
+  const script = diary.doc.profile.script
   const [pickerOpen, setPickerOpen] = useState(false)
   const entry = diary.doc.entries[dateKey]
   const template = resolveTemplate(diary.doc, entry?.templateId ?? diary.doc.profile.defaultTemplateId)
@@ -22,7 +26,7 @@ export function DayPage({ dateKey, questionId }: { dateKey: string; questionId: 
     0,
     diary.doc.templates.findIndex((item) => item.id === template.id),
   )
-  const heading = dayHeading(dateKey)
+  const heading = dayHeading(dateKey, script)
   const stats = computeStats(diary.doc.entries, diary.todayKey)
   const questions = template.questions.filter((question) => question.prompt.trim())
   const currentIds = new Set(questions.map((question) => question.id))
@@ -32,18 +36,18 @@ export function DayPage({ dateKey, questionId }: { dateKey: string; questionId: 
   const hasWriting = Object.values(entry?.answers ?? {}).some((answer) => answer.text.trim())
   const invite = hasWriting
     ? dateKey > diary.todayKey
-      ? '这一天还没到，先写下来也很好。'
+      ? tr('这一天还没到，先写下来也很好。')
       : ''
     : dateKey === diary.todayKey
-      ? '点开一格，写下今天。'
-      : '这一天还空着。点开一格就能写。'
+      ? tr('点开一格，写下今天。')
+      : tr('这一天还空着。点开一格就能写。')
   const relative =
     dateKey === diary.todayKey
-      ? '今天'
+      ? tr('今天')
       : dateKey === shiftDateKey(diary.todayKey, -1)
-        ? '昨天'
+        ? tr('昨天')
         : dateKey === shiftDateKey(diary.todayKey, 1)
-          ? '明天'
+          ? tr('明天')
           : null
   const openQuestion = questionId ? findOpen(diary.doc, template, entry, questionId) : null
 
@@ -75,10 +79,13 @@ export function DayPage({ dateKey, questionId }: { dateKey: string; questionId: 
             </span>
             <span className="day-num">{heading.day}</span>
             <span className="day-week">{heading.weekday}</span>
+            <span className="day-lunar">{lunarDate(dateKey, script).text}</span>
           </h1>
           <div className="day-aside">
-            <p className="greet">{greeting(diary.now, diary.doc.profile.displayName)}</p>
-            <p className="streak-chip">连续 {stats.currentStreak} 天</p>
+            <p className="greet">{greeting(diary.now, diary.doc.profile.displayName, script)}</p>
+            <p className="streak-chip">
+              {tr('连续')} {stats.currentStreak} {tr('天')}
+            </p>
           </div>
         </header>
         <div className="day-tools">
@@ -86,7 +93,7 @@ export function DayPage({ dateKey, questionId }: { dateKey: string; questionId: 
             <button
               type="button"
               className="icon-btn"
-              aria-label="前一天"
+              aria-label={tr('前一天')}
               onClick={() => navigate(`/day/${shiftDateKey(dateKey, -1)}`)}
             >
               <Icon name="left" />
@@ -98,21 +105,21 @@ export function DayPage({ dateKey, questionId }: { dateKey: string; questionId: 
               onClick={() => setPickerOpen(true)}
             >
               <i className="tone-dot" style={{ background: templateTone(template, toneIndex) }} />
-              <span>{template.name.trim() || '未命名'}</span>
+              <span>{tr(template.name.trim() || '未命名')}</span>
             </button>
             <button
               type="button"
               className="icon-btn"
-              aria-label="后一天"
+              aria-label={tr('后一天')}
               onClick={() => navigate(`/day/${shiftDateKey(dateKey, 1)}`)}
             >
               <Icon name="right" />
             </button>
             <button type="button" className="text-btn" onClick={() => navigate(`/template/${template.id}`)}>
-              编辑问题
+              {tr('编辑问题')}
             </button>
           </div>
-          <div className="moods" role="group" aria-label="今天的心情">
+          <div className="moods" role="group" aria-label={tr('今天的心情')}>
             {MOODS.map((mood) => {
               const on = entry?.mood === mood.id
               return (
@@ -124,7 +131,7 @@ export function DayPage({ dateKey, questionId }: { dateKey: string; questionId: 
                   data-testid={`mood-${mood.id}`}
                   onClick={() => chooseMood(mood.id)}
                 >
-                  {mood.label}
+                  {tr(mood.label)}
                 </button>
               )
             })}
@@ -148,8 +155,8 @@ export function DayPage({ dateKey, questionId }: { dateKey: string; questionId: 
               onClick={() => navigate(`/day/${dateKey}/${encodeURIComponent(question.id)}`)}
             >
               <span className="qcard-index">{String(index + 1).padStart(2, '0')}</span>
-              <span className="qcard-prompt">{question.prompt}</span>
-              <span className={cx('qcard-preview', !filled && 'is-empty')}>{filled ? text : '写下'}</span>
+              <span className="qcard-prompt">{tr(question.prompt)}</span>
+              <span className={cx('qcard-preview', !filled && 'is-empty')}>{filled ? text : tr('写下')}</span>
             </button>
           )
         })}
@@ -157,7 +164,7 @@ export function DayPage({ dateKey, questionId }: { dateKey: string; questionId: 
 
       {orphans.length > 0 ? (
         <section className="orphans">
-          <h2 className="orphan-title">这一天还写过</h2>
+          <h2 className="orphan-title">{tr('这一天还写过')}</h2>
           <div className="qgrid">
             {orphans.map((answer) => (
               <button
@@ -169,7 +176,7 @@ export function DayPage({ dateKey, questionId }: { dateKey: string; questionId: 
               >
                 <span className="qcard-index">留</span>
                 <span className="qcard-prompt">
-                  {displayPrompt(diary.doc, answer.questionId, answer.promptSnapshot)}
+                  {tr(displayPrompt(diary.doc, answer.questionId, answer.promptSnapshot))}
                 </span>
                 <span className="qcard-preview">{answer.text}</span>
               </button>
@@ -193,8 +200,8 @@ export function DayPage({ dateKey, questionId }: { dateKey: string; questionId: 
       {openQuestion ? (
         <AnswerSheet
           dateLabel={`${heading.monthLabel}${heading.day}日 ${heading.weekday}`}
-          prompt={openQuestion.prompt}
-          hint={openQuestion.hint}
+          prompt={tr(openQuestion.prompt)}
+          hint={tr(openQuestion.hint)}
           templateName={openQuestion.templateName}
           value={entry?.answers[openQuestion.questionId]?.text ?? ''}
           onChange={(text) => write(openQuestion, text)}

@@ -122,10 +122,7 @@ export function DiaryProvider({ children }: { children: ReactNode }) {
   if (!api) {
     return (
       <div className="splash">
-        <span className="seal" aria-hidden="true">
-          页
-        </span>
-        <p className="splash-name">素页</p>
+        <p className="splash-name">省吾</p>
       </div>
     )
   }

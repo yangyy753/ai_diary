@@ -1,4 +1,4 @@
-import { TIME_ZONE } from './types'
+import { TIME_ZONE, type ScriptChoice } from './types'
 
 const WEEKDAY_SUN0 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -71,8 +71,8 @@ export function weekdayMonFirst(dateKey: string): number {
   return (sun0 + 6) % 7
 }
 
-export function weekdayLong(dateKey: string): string {
-  return new Intl.DateTimeFormat('zh-CN', {
+export function weekdayLong(dateKey: string, script: ScriptChoice = 'hans'): string {
+  return new Intl.DateTimeFormat(script === 'hant' ? 'zh-TW' : 'zh-CN', {
     timeZone: TIME_ZONE,
     weekday: 'long',
   }).format(dateFromKey(dateKey))
@@ -117,12 +117,12 @@ export interface DayHeading {
   weekday: string
 }
 
-export function dayHeading(dateKey: string): DayHeading {
+export function dayHeading(dateKey: string, script: ScriptChoice = 'hans'): DayHeading {
   return {
     year: dateKey.slice(0, 4),
     monthLabel: `${Number(dateKey.slice(5, 7))}月`,
     day: String(Number(dateKey.slice(8, 10))),
-    weekday: weekdayLong(dateKey),
+    weekday: weekdayLong(dateKey, script),
   }
 }
 
